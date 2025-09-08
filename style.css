@@ -169,14 +169,8 @@ body::before {
 
 .rsvp-note {
     margin-top: 20px;
-    font-weight: 700;
-    color: #c82333;
-    font-size: 1.1rem;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background-color: rgba(235, 77, 75, 0.1);
-    border: 1px solid rgba(235, 77, 75, 0.2);
-    display: inline-block;
+    font-weight: 600;
+    color: var(--color-secondary);
 }
 
 /* --- Buttons --- */
