@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite do Noah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.module.mjs"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="loading-screen">
+        <button id="open-invite-btn">
+            <i class="fa-solid fa-envelope"></i>
+            Clique para abrir o convite
+        </button>
+    </div>
+
+    <div id="invite-card" class="hidden">
+        <img src="baby_bugs.png" alt="Baby Bugs" class="character baby-bugs">
+        <img src="baby_lola.png" alt="Baby Lola" class="character baby-lola">
+        <img src="baby_daffy.png" alt="Baby Daffy" class="character baby-daffy">
+        <img src="baby_tweety.png" alt="Baby Tweety" class="character baby-tweety">
+        <img src="cloud1.png" alt="Cloud" class="cloud cloud1">
+        <img src="cloud2.png" alt="Cloud" class="cloud cloud2">
+        <img src="balloons.png" alt="Balloons" class="balloons">
+
+        <div class="header">
+            <h1><span class="name">Noah</span> faz 1 ano!</h1>
+        </div>
+
+        <div class="content">
+            <p class="intro-phrase">
+                "Ei, você aí! Minha festa de 1 ano vai ser uma aventura fofinha com a turminha do Baby Looney Tunes! Vem com a gente descobrir que comemorar é uma experiência sensacional!!"
+            </p>
+            <div class="event-details">
+                <p><i class="fa-solid fa-calendar-days"></i> <strong>Data:</strong> 19/04/2026, às 13:00</p>
+                <p><i class="fa-solid fa-location-dot"></i> <strong>Local:</strong> Salão Simão Kids 2</p>
+                <p class="address">Estr. Dr. Plínio Casado, 4454 - Santo Antonio da Prata</p>
+            </div>
+            <div class="buttons">
+                <button id="map-btn"><i class="fa-solid fa-map-location-dot"></i> Ver no mapa</button>
+                <button id="confirm-btn"><i class="fa-solid fa-check"></i> Confirmar presença</button>
+                <button id="refuse-btn"><i class="fa-solid fa-times"></i> Não posso ir</button>
+            </div>
+            <p class="rsvp-note">É indispensável confirmar presença até 01/04/2026</p>
+        </div>
+
+        <div class="footer-controls">
+            <button id="mute-btn"><i class="fa-solid fa-volume-high"></i></button>
+            <button id="admin-btn"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal-container hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Confirmar Presença</h2>
+            <p>Que bom que você vem! Por favor, preencha os dados abaixo:</p>
+            <form id="confirmation-form">
+                <input type="text" id="guest-name" placeholder="Seu nome completo" required>
+                <input type="number" id="guest-count" min="1" value="1" placeholder="Nº de pessoas (incluindo você)" required>
+                <button type="submit">Enviar Confirmação</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="refusal-modal" class="modal-container hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Que pena!</h2>
+            <p>Sentimos muito que você não poderá vir. Por favor, deixe seu nome para registrarmos sua ausência.</p>
+            <form id="refusal-form">
+                <input type="text" id="refusal-guest-name" placeholder="Seu nome completo" required>
+                <button type="submit">Enviar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="modal-container hidden">
+        <div class="modal-content admin-modal">
+             <span class="close-btn">&times;</span>
+             <h2>Painel Administrativo</h2>
+             <div class="tabs">
+                 <button class="tab-link active" data-tab="confirmed">Confirmados</button>
+                 <button class="tab-link" data-tab="absent">Ausentes</button>
+             </div>
+             <div id="confirmed" class="tab-content active">
+                <h3>Lista de Confirmados (<span id="confirmed-count">0</span>)</h3>
+                <p>Total de pessoas: <span id="total-people-count">0</span></p>
+                <ul id="confirmed-list"></ul>
+             </div>
+             <div id="absent" class="tab-content">
+                <h3>Lista de Ausentes (<span id="absent-count">0</span>)</h3>
+                <ul id="absent-list"></ul>
+             </div>
+             <div class="admin-actions">
+                 <button id="print-list-btn"><i class="fa-solid fa-print"></i> Imprimir</button>
+                 <button id="export-list-btn"><i class="fa-brands fa-whatsapp"></i> Exportar</button>
+             </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
