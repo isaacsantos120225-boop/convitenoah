@@ -25,6 +25,7 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    overflow-y: auto; /* allow scrolling to keep info visible */
     overflow: hidden;
     position: relative;
 }
@@ -169,8 +170,12 @@ body::before {
 
 .rsvp-note {
     margin-top: 20px;
-    font-weight: 600;
-    color: var(--color-secondary);
+    font-weight: 700;
+    color: var(--color-white);
+    background: var(--color-secondary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 1rem;
 }
 
 /* --- Buttons --- */
@@ -247,10 +252,10 @@ body::before {
     z-index: 10;
     pointer-events: none;
 }
-.baby-bugs { top: -60px; left: -40px; width: 120px; transform: rotate(-15deg); animation: sway 4s infinite ease-in-out; }
-.baby-lola { top: -50px; right: -30px; width: 100px; transform: rotate(10deg); animation: sway 5s infinite ease-in-out; }
-.baby-daffy { bottom: -50px; left: -30px; width: 90px; animation: bounce 2s infinite ease-in-out; }
-.baby-tweety { bottom: -60px; right: -25px; width: 100px; transform: rotate(-5deg); animation: sway 3.5s infinite ease-in-out; }
+.baby-bugs { top: -60px; left: -40px; width: 110px; transform: rotate(-15deg); animation: sway 4s infinite ease-in-out; }
+.baby-lola { top: -50px; right: -30px; width: 110px; transform: rotate(10deg); animation: sway 5s infinite ease-in-out; }
+.baby-daffy { bottom: -50px; left: -30px; width: 110px; animation: bounce 2s infinite ease-in-out; }
+.baby-tweety { bottom: -60px; right: -25px; width: 110px; transform: rotate(-5deg); animation: sway 3.5s infinite ease-in-out; }
 .cloud1 { top: 20%; left: -60px; width: 120px; opacity: 0.7; animation: float 20s infinite linear; }
 .cloud2 { top: 60%; right: -70px; width: 140px; opacity: 0.8; animation: float 25s infinite linear reverse; }
 .balloons { top: -80px; right: 20px; width: 130px; animation: float 8s infinite ease-in-out; }
@@ -305,6 +310,8 @@ body::before {
     position: relative;
     transform: scale(0.8);
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-height: 85vh; /* better readability with many guests */
+    overflow-y: auto;
 }
 .modal-container:not(.hidden) .modal-content {
     transform: scale(1);
@@ -337,6 +344,10 @@ body::before {
     border: 1px solid #ddd;
     font-size: 1rem;
     font-family: var(--font-body);
+}
+#confirmation-form label {
+    font-weight: 600;
+    text-align: left;
 }
 #confirmation-form button {
     padding: 15px;
@@ -454,6 +465,13 @@ body::before {
 #print-list-btn { background-color: var(--color-secondary); }
 #export-list-btn { background-color: #25D366; }
 
+#guest-details-container .guest-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto 90px;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+}
 
 /* --- Utilities --- */
 .hidden {
@@ -489,4 +507,12 @@ body::before {
     .baby-tweety { bottom: -40px; right: -15px; }
     .balloons { width: 100px; top: -50px; }
     .cloud { display: none; }
+}
+@media (max-width: 480px) {
+    #guest-details-container .guest-row {
+        grid-template-columns: 1fr 1fr;
+        grid-auto-rows: auto;
+    }
+    #guest-details-container .guest-row .guest-name { grid-column: 1 / -1; }
+    #guest-details-container .guest-row .guest-age { grid-column: 1 / 2; }
 }
