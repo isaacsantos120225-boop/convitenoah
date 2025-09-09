@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeButtons = document.querySelectorAll('.close-btn');
     const confirmationForm = document.getElementById('confirmation-form');
     const refusalForm = document.getElementById('refusal-form');
+    const guestDetailsContainer = document.getElementById('guest-details-container');
 
     // --- Audio Context & Sounds ---
     let audioContext;
@@ -146,6 +147,9 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     confirmBtn.addEventListener('click', () => {
         confirmationModal.classList.remove('hidden');
+        const count = parseInt(document.getElementById('guest-count').value || '1', 10);
+        generateGuestDetails(count);
+        document.getElementById('guest-instructions').textContent = `Preencha os dados de ${count} convidado(s).`;
     });
     
     /**
@@ -211,23 +215,31 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const guestName = document.getElementById('guest-name').value.trim();
         const guestCount = parseInt(document.getElementById('guest-count').value, 10);
-
-        if (guestName && guestCount > 0) {
-            saveResponse(guestName, guestCount, 'confirmed');
-            confirmationModal.classList.add('hidden');
-            confirmationForm.reset();
-
-            // Success feedback
-            playSound('confirm');
-            fireConfetti();
-            const message = `🎉 Obrigado, ${guestName}! Estamos muito felizes que você e sua família vão participar da festa do NOAH! Vai ser incrível!! 🥳💖`;
-            alert(message);
-            
-            // Generate WhatsApp link
-            const whatsappMessage = `Olá! Confirmo presença na festa do Noah. Nome: ${guestName}, Total de pessoas: ${guestCount}.`;
-            const whatsappUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(whatsappMessage)}`;
-            window.open(whatsappUrl, '_blank');
+        const details = Array.from(guestDetailsContainer.querySelectorAll('.guest-row')).map((row) => {
+            const name = row.querySelector('.guest-name').value.trim();
+            const type = row.querySelector('input[type="radio"]:checked').value;
+            const ageInput = row.querySelector('.guest-age');
+            const age = ageInput.style.display === 'none' ? null : parseInt(ageInput.value || '0', 10);
+            return { name, type, age: type === 'crianca' ? age : null };
+        });
+        if (!guestName || guestCount <= 0 || details.length !== guestCount || details.some(d => !d.name || (d.type==='crianca' && (isNaN(d.age) || d.age<0)))) {
+            alert('Por favor, preencha todos os nomes e idades das crianças corretamente.');
+            return;
         }
+        saveResponse(guestName, guestCount, 'confirmed', details);
+        confirmationModal.classList.add('hidden');
+        confirmationForm.reset();
+
+        // Success feedback
+        playSound('confirm');
+        fireConfetti();
+        const message = `🎉 Obrigado, ${guestName}! Estamos muito felizes que você e sua família vão participar da festa do NOAH! Vai ser incrível!! 🥳💖`;
+        alert(message);
+        
+        // Generate WhatsApp link
+        const whatsappMessage = `Olá! Confirmo presença na festa do Noah. Nome: ${guestName}, Total de pessoas: ${guestCount}.`;
+        const whatsappUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(whatsappMessage)}`;
+        window.open(whatsappUrl, '_blank');
     });
     
     /**
@@ -254,10 +266,11 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {string} name - Guest's name.
      * @param {number} count - Number of people attending (0 for absent).
      * @param {string} type - 'confirmed' or 'absent'.
+     * @param {Array} details - Additional details for confirmed guests.
      */
-    function saveResponse(name, count, type) {
+    function saveResponse(name, count, type, details = []) {
         const responses = JSON.parse(localStorage.getItem('guestResponses')) || { confirmed: [], absent: [] };
-        const newResponse = { id: Date.now(), name, count };
+        const newResponse = { id: Date.now(), name, count, details };
         
         // Remove from the other list if exists
         responses.confirmed = responses.confirmed.filter(r => r.name.toLowerCase() !== name.toLowerCase());
@@ -381,4 +394,43 @@ document.addEventListener('DOMContentLoaded', () => {
         fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
         fire(0.1, { spread: 120, startVelocity: 45 });
     }
+
+    // --- Guest Details Generation ---
+
+    /**
+     * Generates guest details form based on the number of guests.
+     * @param {number} count - Number of guests to generate.
+     */
+    function generateGuestDetails(count) {
+        guestDetailsContainer.innerHTML = '';
+        for (let i = 1; i <= count; i++) {
+            const row = document.createElement('div');
+            row.className = 'guest-row';
+            row.innerHTML = `
+                <input class="guest-name" type="text" placeholder="Nome do convidado ${i}" required>
+                <label><input type="radio" name="type-${i}" value="adulto" checked> Adulto</label>
+                <label><input type="radio" name="type-${i}" value="crianca"> Criança</label>
+                <input class="guest-age" type="number" min="0" placeholder="Idade" style="display:none">
+            `;
+            row.querySelectorAll(`input[name="type-${i}"]`).forEach(r => {
+                r.addEventListener('change', () => {
+                    row.querySelector('.guest-age').style.display = r.value === 'crianca' && r.checked ? '' : 'none';
+                });
+            });
+            guestDetailsContainer.appendChild(row);
+        }
+    }
+
+    // --- Guest Count Input Handling ---
+
+    /**
+     * Handles input changes for guest count.
+     */
+    document.getElementById('guest-count').addEventListener('input', (e) => {
+        const n = Math.max(1, parseInt(e.target.value || '1', 10));
+        e.target.value = n;
+        generateGuestDetails(n);
+        const gi = document.getElementById('guest-instructions');
+        if (gi) gi.textContent = `Preencha os dados de ${n} convidado(s).`;
+    });
 });
